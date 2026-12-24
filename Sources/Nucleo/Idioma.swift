@@ -74,6 +74,7 @@ private let opciones = [
     "Barras": "Bars", "Apiladas": "Stacked", "Circular": "Circle", "Ninguno": "None", "Cuenta atrás": "Countdown", "Reloj": "Clock", "Hora": "Time", "Las dos": "Both",
     "Detallada": "Detailed", "Mínima": "Minimal", "Gráfica": "Chart", "Vista": "View", "Cuenta": "Account", "Alertas": "Alerts", "Datos": "Data", "Acerca de": "About",
     "Barra de menús": "Menu bar", "Progreso": "Progress", "Hora y texto": "Time and text", "Popover": "Popover", "Widgets": "Widgets", "No": "No",
+    "Chispa": "Spark", "Signos": "Glyphs", "Cangrejo": "Crab", "Órbita": "Orbit",
 ]
 
 extension Proyecto {

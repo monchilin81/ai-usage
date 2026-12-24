@@ -24,7 +24,9 @@
 
 I was already using [Usage for Claude](https://amirhayek.dev/ClaudeUsage/) by Amir Hayek, and I liked it. AI Usage is my own version, inspired by it: the full history, the analysis and the Claude Code stats, which are part of its paid plan, are free here for anyone who wants them.
 
-It's written from scratch. It doesn't contain any of its code, and it doesn't unlock or modify the original app. If you want several accounts, iCloud sync, ChatGPT or an iPhone app, get the original: it does all of that and this one doesn't. For now AI Usage only covers Claude. I'd like to add other AI tools later.
+The live status comes from another app I used every day, [Claude Status Bar](https://github.com/m1ckc3s/claude-status-bar) by Mick Cesanek. If that's all you need, get his: it's small and open source.
+
+It's written from scratch. It doesn't contain code from either app (the animation frames do come from Claude Status Bar, [credited here](Recursos/animaciones/CREDITS.md)), and it doesn't unlock or modify Usage for Claude. If you want several accounts, iCloud sync, ChatGPT or an iPhone app, get Usage for Claude: it does all of that and this one doesn't. For now AI Usage only covers Claude. I'd like to add other AI tools later.
 
 I'm a biomedical engineering student and I built this to use it every day.
 
@@ -37,6 +39,7 @@ I'm a biomedical engineering student and I built this to use it every day.
 Also:
 
 - Alerts when a limit reaches the percentage you choose
+- See when Claude Code is working or needs your permission or answer: an animation next to the icon, an amber sign and the list of open conversations. Off by default
 - How long ago your limits were last read, always in view
 - Three widgets
 - Claude's service status
@@ -47,6 +50,10 @@ Also:
 - Export to CSV
 
 <p align="center">
+  <picture><source srcset="assets/barra-oscuro.png" media="(prefers-color-scheme: dark)"><img src="assets/barra-claro.png" width="560" alt="The menu bar icon while Claude Code works and when it needs your permission"></picture>
+</p>
+
+<p align="center">
   <picture><source srcset="assets/historial-oscuro.png" media="(prefers-color-scheme: dark)"><img src="assets/historial-claro.png" width="400" alt="History of a month, by project"></picture>
   <picture><source srcset="assets/proyectos-oscuro.png" media="(prefers-color-scheme: dark)"><img src="assets/proyectos-claro.png" width="400" alt="Share of usage by project"></picture>
 </p>
@@ -55,6 +62,7 @@ Also:
 
 - It never signs in to claude.ai and never sees your password, cookies or keys. It asks the Claude Code you already have installed for your limits, which doesn't use any of your quota.
 - It reads Claude Code's logs in `~/.claude/projects` and keeps only numbers, dates, the names of projects, models and tools, and the internal IDs it needs to avoid counting anything twice. Never what you write.
+- If you ask it to show when Claude is working, it reads the state Claude Code keeps for each open conversation in `~/.claude/sessions`: its name, folder and whether it's working, waiting or done. To show what it's doing, it looks up the name of the last tool in the log. None of this is stored, and it doesn't change Claude Code's settings.
 - Everything stays on your Mac: the history in `~/Library/Application Support/MiUso` and the settings and last reading in the app's preferences (`com.damianvidal.miuso`). No account, no analytics, no servers.
 - It connects to `status.claude.com` for the service status, to `raw.githubusercontent.com` for this app's notices and, only if you turn the news on, to `amirhayek.dev`. You can turn all three off. It sends nothing about you.
 - The local API is off by default, only answers on `127.0.0.1` and rejects web pages.
@@ -70,6 +78,7 @@ Requires macOS 15 or later and [Claude Code](https://code.claude.com/docs), sign
 
 - The way it asks Claude Code for your limits isn't a documented interface, so an update could break it.
 - Hours are clock time with Claude Code working or you writing. Breaks over 10 minutes don't count, and conversations running at the same time count once.
+- The state of each conversation isn't a documented interface either, and it needs a recent version of Claude Code.
 - Projects and hours cover Claude Code on this Mac, not claude.ai chats.
 - Limits show the same whole-number percentages as Claude Code's own `/usage` screen.
 - API cost is an estimate with the [official prices](https://platform.claude.com/docs/en/about-claude/pricing). It isn't what you pay.
@@ -88,6 +97,10 @@ The code and its comments are in Spanish. No native speaker has reviewed the Cat
 
 ## License
 
-[MIT](LICENSE) © Damián Vidal
+[MIT](LICENSE) © Damián Vidal, for the source code only.
 
-Not affiliated with Anthropic or with Usage for Claude. Claude is a trademark of Anthropic.
+## Trademarks
+
+This is an unofficial, free side project. It isn't affiliated with, endorsed by or sponsored by Anthropic, Usage for Claude or Claude Status Bar. "Claude", the Claude spark logo and Clawd are trademarks of Anthropic, used here nominatively, and the MIT license gives no rights to them.
+
+If you are the rights holder and want the spark, Clawd or anything else removed, [open an issue](https://github.com/monchilin81/ai-usage/issues) and I'll take it out.

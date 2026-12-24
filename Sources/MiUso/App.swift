@@ -25,6 +25,10 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopov
     private var ventanaAjustes: NSWindow?
     private let navegacion = Navegacion()
     private let datos = Datos()
+    private let vigilante = Vigilante.unico
+    private var animacion: Timer?
+    private var ritmoActual = Animacion.chispa
+    private var apagada = false, bloqueada = false
     private var idioma = Idioma.actual
     private var tituloPanel: String { "\(marca) – Panel" }
 
@@ -42,6 +46,10 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopov
         }()
         pintar()
         Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in MainActor.assumeIsolated { self.dibujar() } }
+        for v in [true, false] {
+            NSWorkspace.shared.notificationCenter.addObserver(forName: v ? NSWorkspace.screensDidSleepNotification : NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { self.apagada = v; self.dibujar() } }
+            DistributedNotificationCenter.default().addObserver(forName: Notification.Name(v ? "com.apple.screenIsLocked" : "com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in MainActor.assumeIsolated { self.bloqueada = v; self.dibujar() } }
+        }
         // La primera vez se abre el panel: un icono nuevo en la barra es fácil de no ver.
         if e.lectura == nil, !UserDefaults.standard.bool(forKey: "presentada") { abrir(.panel) }
         UserDefaults.standard.set(true, forKey: "presentada")
@@ -114,6 +122,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopov
     }
     private func dibujar() {
         guard let b = barra?.button else { return }
+        animar()
         if Idioma.actual != idioma { // Al cambiar de idioma, también el menú y las ventanas.
             idioma = Idioma.actual
             NSApp.mainMenu = menu()
@@ -123,8 +132,26 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopov
         b.imagePosition = .imageOnly
         b.appearsDisabled = e.vieja
         let problema = e.ajustes.estadoServicio && e.servicio?.bien == false
-        b.toolTip = (e.actual?.limites ?? []).map { "\($0.titulo): \(Formato.uso($0.visto)). \(Formato.reinicio($0.reinicio, .ambos))" }.joined(separator: "\n") + (e.lectura.map { tr("\nActualizado a las \(Formato.hora($0.fecha))", "\nUpdated at \(Formato.hora($0.fecha))") } ?? "") + (problema ? tr("\nClaude tiene problemas ahora mismo", "\nClaude is having problems right now") : "")
+        let trabajo = e.ajustes.trabajo ? vigilante.principal.map { "\($0.nombre): \($0.estado.texto)\n" } ?? "" : ""
+        b.toolTip = trabajo + (e.actual?.limites ?? []).map { "\($0.titulo): \(Formato.uso($0.visto)). \(Formato.reinicio($0.reinicio, .ambos))" }.joined(separator: "\n") + (e.lectura.map { tr("\nActualizado a las \(Formato.hora($0.fecha))", "\nUpdated at \(Formato.hora($0.fecha))") } ?? "") + (problema ? tr("\nClaude tiene problemas ahora mismo", "\nClaude is having problems right now") : "")
         b.setAccessibilityLabel("\(marca). " + (b.toolTip ?? ""))
+    }
+
+    /// El icono se mueve solo mientras Claude trabaja, con la pantalla a la vista y si el Mac no pide menos movimiento.
+    private func animar() {
+        let mover = e.ajustes.trabajo && vigilante.principal?.estado == .trabajando && !apagada && !bloqueada
+        guard mover != (animacion != nil) || (mover && ritmoActual != e.ajustes.animacion) else { return }
+        animacion?.invalidate(); animacion = nil
+        guard mover else { return }
+        let ritmo = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 1 : e.ajustes.animacion.ritmo
+        ritmoActual = e.ajustes.animacion
+        // Un paso por fotograma, sin mirar la hora: así no se repite ni se salta ninguno.
+        let t = Timer(timeInterval: 1 / ritmo, repeats: true) { _ in
+            MainActor.assumeIsolated { Icono.reloj += 1 / ritmo; if let b = self.barra?.button { b.image = Icono.fija(Icono.imagen(self.e), b.effectiveAppearance) } }
+        }
+        t.tolerance = 0.02
+        RunLoop.main.add(t, forMode: .common)
+        animacion = t
     }
 
     // MARK: Avisos
@@ -144,6 +171,8 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopov
 }
 
 enum Icono {
+    /// Tiempo de la animación.
+    @MainActor static var reloj: TimeInterval = 0
     @MainActor static func imagen(_ e: Estado) -> NSImage {
         let a = e.ajustes, limites = e.actual?.limites ?? [], previstas = e.vigentes
         let elegidos = limites.filter { a.filas.contains($0.id) }
@@ -155,12 +184,31 @@ enum Icono {
         }
         let agota = a.predicciones && limites.contains { l in if case .seAgota = previstas[l.id] { true } else { l.uso >= 100 } }
         let punto: NSColor? = a.estadoServicio && e.servicio?.bien == false ? .systemRed : agota ? .systemOrange : nil
-        // Sin icono ni texto no habría dónde hacer clic: en ese caso, salen las barras.
-        return dibujar(a.icono == .ninguno && textos.isEmpty ? .barras : a.icono, valores: limites.prefix(3).map { valor($0) / 100 }, textos: textos, punto: punto)
+        let t = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? a.animacion.reposo : reloj
+        // Sin icono ni números no habría dónde hacer clic: se queda la animación, quieta.
+        let sena = Sena.actual(e, .unico, t) ?? (a.icono == .ninguno && textos.isEmpty ? .quieta(a) : nil)
+        return dibujar(a.icono, valores: limites.prefix(3).map { valor($0) / 100 }, textos: textos, punto: punto, sena: sena)
+    }
+
+    /// Ya pintada, para que macOS no la dibuje varias veces por fotograma.
+    static func fija(_ i: NSImage, _ aspecto: NSAppearance) -> NSImage {
+        let t = i.size
+        guard let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(t.width * 2), pixelsHigh: Int(t.height * 2), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return i }
+        r.size = t
+        aspecto.performAsCurrentDrawingAppearance {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: r)
+            i.draw(in: NSRect(origin: .zero, size: t))
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        let f = NSImage(size: t)
+        f.addRepresentation(r)
+        f.isTemplate = i.isTemplate
+        return f
     }
 
     /// Icono y porcentajes en una sola imagen, con los textos de dos en dos, uno encima de otro.
-    static func dibujar(_ estilo: EstiloIcono, valores: [Double], textos: [String], punto: NSColor?) -> NSImage {
+    static func dibujar(_ estilo: EstiloIcono, valores: [Double], textos: [String], punto: NSColor?, sena: Sena? = nil) -> NSImage {
         let v = (valores.isEmpty ? [0] : valores).map { min(1, max(0, $0)) }
         let alto: CGFloat = 18, dos = textos.count > 1
         let fuente = NSFont.monospacedDigitSystemFont(ofSize: dos ? 9 : 12, weight: dos ? .semibold : .medium)
@@ -168,9 +216,13 @@ enum Icono {
         func ancho(_ t: String) -> CGFloat { ceil((t as NSString).size(withAttributes: [.font: fuente]).width) }
         let anchoIcono: CGFloat = estilo == .ninguno ? 0 : 18
         let anchos = columnas.map { $0.map(ancho).max() ?? 0 }
-        let total = anchoIcono + anchos.reduce(0) { $0 + $1 + 5 } + (punto == nil ? 0 : 8)
+        let fuenteSena = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium), color = punto != nil || sena?.color == true
+        let antes = anchoIcono + anchos.reduce(0) { $0 + $1 + 5 }
+        let hueco: CGFloat = antes > 0 ? 5 : 0 // Sola, la animación no necesita separarse de nada
+        let anchoSena: CGFloat = sena.map { hueco + $0.ancho + ($0.texto.isEmpty ? 0 : 4 + ceil(($0.texto as NSString).size(withAttributes: [.font: fuenteSena]).width)) } ?? 0
+        let total = antes + anchoSena + (punto == nil ? 0 : 8)
         let img = NSImage(size: NSSize(width: max(total, 8), height: alto), flipped: false) { _ in
-            let tinta = punto == nil ? NSColor.black : .labelColor, tenue = tinta.withAlphaComponent(0.3)
+            let tinta = color ? NSColor.labelColor.withAlphaComponent(1) : .black, tenue = tinta.withAlphaComponent(0.3)
             func pildora(_ r: NSRect, _ c: NSColor, _ radio: CGFloat) { c.setFill(); NSBezierPath(roundedRect: r, xRadius: radio, yRadius: radio).fill() }
             switch estilo {
             case .barras: // Tres columnas que se llenan de abajo arriba
@@ -202,10 +254,15 @@ enum Icono {
                 }
                 x += anchos[i] + 5
             }
+            if let sena {
+                sena.dibujo(NSRect(x: antes + hueco, y: 0, width: sena.ancho, height: 18), tinta)
+                let t = sena.texto as NSString, atr: [NSAttributedString.Key: Any] = [.font: fuenteSena, .foregroundColor: tinta]
+                if !sena.texto.isEmpty { t.draw(at: NSPoint(x: antes + hueco + 4 + sena.ancho, y: (alto - t.size(withAttributes: atr).height) / 2), withAttributes: atr) }
+            }
             if let punto { punto.setFill(); NSBezierPath(ovalIn: NSRect(x: total - 6, y: 6, width: 6, height: 6)).fill() }
             return true
         }
-        img.isTemplate = punto == nil // Con el punto de color no puede ser plantilla.
+        img.isTemplate = !color // Con algo de color no puede ser plantilla.
         return img
     }
 }

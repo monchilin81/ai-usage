@@ -38,7 +38,6 @@ Edit¦Edició¦Édition¦Bearbeiten¦
 Icon¦Icona¦Icône¦Symbol¦
 25%¦25 %¦25 %¦25 %¦
 Percentages shown¦Percentatges a la vista¦Pourcentages affichés¦Angezeigte Prozentwerte¦
-If you pick none, only the icon is shown.¦Si no en tries cap, només surt la icona.¦Si vous n’en choisissez aucun, seule l’icône s’affiche.¦Ohne Auswahl erscheint nur das Symbol.¦
 Show the reset¦Mostra el reinici¦Afficher la réinitialisation¦Reset anzeigen¦
 Next to each percentage.¦Al costat de cada percentatge.¦À côté de chaque pourcentage.¦Neben jedem Prozentwert.¦
 Style¦Estil¦Style¦Stil¦
@@ -86,7 +85,7 @@ Startup¦Inici¦Démarrage¦Start¦
 Open at login¦Obre en iniciar la sessió¦Ouvrir à la connexion¦Bei der Anmeldung öffnen¦
 macOS didn't allow it: {0}¦macOS no ho ha permès: {0}¦macOS ne l’a pas autorisé : {0}¦macOS hat es nicht erlaubt: {0}¦
 Version {0}¦Versió {0}¦Version {0}¦Version {0}¦
-Made for personal use, inspired by “Usage for Claude” by Amir Hayek. Not made by or affiliated with Anthropic or with him.¦Feta per a ús propi, inspirada en «Usage for Claude», d’Amir Hayek. No és d’Anthropic ni està relacionada amb cap dels dos.¦Créée pour un usage personnel, inspirée de « Usage for Claude » d’Amir Hayek. Sans lien avec Anthropic ni avec lui.¦Für den eigenen Gebrauch gemacht, inspiriert von „Usage for Claude“ von Amir Hayek. Steht weder mit Anthropic noch mit ihm in Verbindung.¦
+Made for personal use, inspired by “Usage for Claude” by Amir Hayek. Not made by or affiliated with Anthropic or with him. Claude, its spark and Clawd are trademarks of Anthropic.¦Feta per a ús propi, inspirada en «Usage for Claude», d’Amir Hayek. No és d’Anthropic ni està relacionada amb cap dels dos. Claude, la seva espurna i Clawd són marques d'Anthropic.¦Créée pour un usage personnel, inspirée de « Usage for Claude » d’Amir Hayek. Sans lien avec Anthropic ni avec lui. Claude, son étincelle et Clawd sont des marques d’Anthropic.¦Für den eigenen Gebrauch gemacht, inspiriert von „Usage for Claude“ von Amir Hayek. Steht weder mit Anthropic noch mit ihm in Verbindung. Claude, sein Funke und Clawd sind Marken von Anthropic.¦
 Usage on claude.ai¦Ús a claude.ai¦Utilisation sur claude.ai¦Nutzung auf claude.ai¦
 Your data¦Les teves dades¦Vos données¦Deine Daten¦
 Stored on this Mac¦Desades en aquest Mac¦Conservées sur ce Mac¦Auf diesem Mac gespeichert¦
@@ -405,5 +404,44 @@ No project¦Sense projecte¦Sans projet¦Ohne Projekt¦
 Temporary¦Temporals¦Temporaires¦Temporär¦
 Home folder¦Carpeta personal¦Dossier personnel¦Benutzerordner¦
 No folder¦Sense carpeta¦Sans dossier¦Ohne Ordner¦
+Session usage per hour. With this style, only in the panel.¦Ús de la sessió per hora. Amb aquest estil, només al tauler.¦Utilisation de la session par heure. Avec ce style, uniquement dans le tableau.¦Sitzungsnutzung pro Stunde. Mit diesem Stil nur in der Übersicht.¦
+In the panel. The popover, with its current style, only shows the countdown.¦Al tauler. La finestreta, amb l'estil actual, només mostra el compte enrere.¦Dans le tableau. La fenêtre, avec son style actuel, n’affiche que le compte à rebours.¦In der Übersicht. Das Menüfenster zeigt mit dem aktuellen Stil nur den Countdown.¦
+No numbers¦Sense números¦Sans chiffres¦Keine Zahlen¦
+With no icon or numbers, only the Claude animation stays, still when it isn't working: you need something to click.¦Sense icona ni números només queda l'animació de Claude, quieta si no treballa: cal alguna cosa on prémer.¦Sans icône ni chiffres, il ne reste que l’animation de Claude, immobile quand il ne travaille pas : il faut pouvoir cliquer quelque part.¦Ohne Symbol und Zahlen bleibt nur die Claude-Animation, die stillsteht, wenn nicht gearbeitet wird: Es braucht etwas zum Anklicken.¦
+It goes next to each percentage: pick one first.¦Va al costat de cada percentatge: tria'n un abans.¦S’affiche à côté de chaque pourcentage : choisissez-en un d’abord.¦Steht neben jedem Prozentwert: Wähle zuerst einen aus.¦
+Spark¦Espurna¦Étincelle¦Funke¦
+Glyphs¦Signes¦Signes¦Zeichen¦
+Crab¦Cranc¦Crabe¦Krabbe¦
+Orbit¦Òrbita¦Orbite¦Umlauf¦
+Thinking…¦Pensant…¦Réflexion…¦Denkt nach…¦
+Running command¦Executant¦Exécution¦Führt aus¦
+Editing¦Editant¦Modification¦Bearbeitet¦
+Writing¦Escrivint¦Écriture¦Schreibt¦
+Reading¦Llegint¦Lecture¦Liest¦
+Searching¦Cercant¦Recherche¦Sucht¦
+On the web¦Al web¦Sur le web¦Im Web¦
+Delegating¦Amb agents¦Avec des agents¦Mit Agenten¦
+Planning¦Planificant¦Planification¦Plant¦
+Working¦Treballant¦Au travail¦Arbeitet¦
+Done¦Ha acabat¦Terminé¦Fertig¦
+Needs your permission¦Espera el teu permís¦Attend votre autorisation¦Wartet auf deine Erlaubnis¦
+Needs your answer¦Espera la teva resposta¦Attend votre réponse¦Wartet auf deine Antwort¦
+If it takes over 1 min¦Si triga més d’1 min¦Si cela prend plus de 1 min¦Bei mehr als 1 min¦
+If it takes over {0} min¦Si triga més de {0} min¦Si cela prend plus de {0} min¦Bei mehr als {0} min¦
+Conversations¦Converses¦Conversations¦Unterhaltungen¦
+and {0} more¦i {0} més¦et {0} de plus¦und {0} weitere¦
+Open {0}¦Obre {0}¦Ouvrir {0}¦{0} öffnen¦
+Claude at work¦Claude treballant¦Claude au travail¦Claude bei der Arbeit¦
+Show when Claude Code is working¦Mostra si Claude Code està treballant¦Afficher quand Claude Code travaille¦Anzeigen, wenn Claude Code arbeitet¦
+An animation next to the icon while it works, and an amber sign if it needs your permission or your answer. Your open conversations appear in the popover.¦Una animació al costat de la icona mentre treballa i un avís ambre si espera el teu permís o la teva resposta. Les converses obertes surten a la finestreta.¦Une animation à côté de l’icône pendant qu’il travaille, et un signe ambre s’il attend votre autorisation ou votre réponse. Vos conversations ouvertes apparaissent dans la fenêtre.¦Eine Animation neben dem Symbol, während es arbeitet, und ein gelbes Zeichen, wenn es auf deine Erlaubnis oder Antwort wartet. Deine offenen Unterhaltungen stehen im Menüfenster.¦
+Animation¦Animació¦Animation¦Animation¦
+Color¦Color¦Couleur¦Farbe¦
+Orange¦Taronja¦Orange¦Orange¦
+Match the bar¦Com la barra¦Comme la barre¦Wie die Leiste¦
+Show the time¦Mostra el temps¦Afficher le temps¦Zeit anzeigen¦
+How long it's been on your request.¦El que porta amb el que li has demanat.¦Le temps passé sur votre demande.¦Wie lange es schon an deiner Anfrage arbeitet.¦
+Show what it's doing¦Mostra què fa¦Afficher ce qu’il fait¦Anzeigen, was es tut¦
+Editing, reading, searching…¦Editant, llegint, cercant…¦Modification, lecture, recherche…¦Bearbeitet, liest, sucht…¦
+Sound when it finishes¦So en acabar¦Son à la fin¦Ton, wenn es fertig ist¦
 """#
 }

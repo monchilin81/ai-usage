@@ -12,6 +12,7 @@ cp "$(swift build -c release --show-bin-path)/MiUso" "$app/Contents/MacOS/"
 ext="$app/Contents/PlugIns/MiUsoWidget.appex"
 mkdir -p "$ext/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/MiUsoWidget" "$ext/Contents/MacOS/"
+cp -R Recursos/animaciones "$app/Contents/Resources/"
 [[ -f Recursos/AppIcon.icns ]] && cp Recursos/AppIcon.icns "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -23,8 +24,8 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleExecutable</key><string>MiUso</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.6</string>
-<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleShortVersionString</key><string>0.7</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>es</string><string>ca</string><string>en</string><string>fr</string><string>de</string></array>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
@@ -40,8 +41,8 @@ cat > "$ext/Contents/Info.plist" <<'P'
 <key>CFBundleDisplayName</key><string>AI Usage</string>
 <key>CFBundleExecutable</key><string>MiUsoWidget</string>
 <key>CFBundlePackageType</key><string>XPC!</string>
-<key>CFBundleShortVersionString</key><string>0.6</string>
-<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleShortVersionString</key><string>0.7</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>es</string><string>ca</string><string>en</string><string>fr</string><string>de</string></array>
 <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>

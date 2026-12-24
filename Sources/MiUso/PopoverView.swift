@@ -38,6 +38,7 @@ struct PopoverView: View {
                 HStack { ProgressView().controlSize(.small); Text(tr("Leyendo tus límites…", "Reading your limits…")).letra(12).foregroundStyle(.secondary) }.caja()
             }
             Avisos(e: e, breve: true)
+            if e.ajustes.trabajo { ConversacionesView() }
             if let p = e.indexando { ProgressView(value: p) { Text(tr("Leyendo tu historial…", "Reading your history…")).letra(11) }.padding(.horizontal, 4) } else { hoy }
             Divider()
             HStack(spacing: 12) {

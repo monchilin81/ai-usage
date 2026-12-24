@@ -436,3 +436,75 @@ private func pedir(_ ruta: String, metodo: String = "GET", host: String = "127.0
     #expect(v("<b>9</b>") == nil && v("") == nil && v("9.9999999999999") == nil)
     #expect(AvisoRemoto.versionNueva(Data(#"{"avisos":[]}"#.utf8), actual: "0.1") == nil && AvisoRemoto.versionNueva(Data("404".utf8), actual: "0.1") == nil)
 }
+
+// MARK: Conversaciones abiertas
+
+private func charla(_ id: String, _ e: Conversacion.Estado, _ s: Double, pid: Int32 = 1) -> Conversacion {
+    Conversacion(id: id, pid: pid, nombre: id, carpeta: "", origen: "cli", estado: e, desde: t0.addingTimeInterval(s), abierta: t0)
+}
+
+@Test func leeElEstadoDeUnaConversacion() {
+    _ = enEspanol
+    func leer(_ extra: String) -> Conversacion? { .leer(Data(#"{"pid":12,"sessionId":"a","cwd":"/Users/x/Projects/web","startedAt":1800000000000,"entrypoint":"cli"\#(extra)}"#.utf8)) }
+    #expect(leer("") == nil) // Sin estado: una consulta suelta, como la de los límites.
+    let c = leer(#","status":"busy","name":"Portada","statusUpdatedAt":1800000005000"#)
+    #expect(c?.estado == .trabajando && c?.nombre == "Portada" && c?.desde == t0.addingTimeInterval(5))
+    #expect(leer(#","status":"waiting","waitingFor":"permission prompt""#)?.estado == .permiso)
+    #expect(leer(#","status":"waiting","waitingFor":"input needed""#)?.estado == .respuesta)
+    #expect(leer(#","status":"waiting""#)?.estado == .respuesta)
+    #expect(leer(#","status":"idle""#)?.estado == .libre && leer(#","status":"algo nuevo""#)?.estado == .libre)
+    #expect(leer(#","status":"idle""#)?.nombre == "web")
+    #expect(Conversacion.leer(Data("{".utf8)) == nil)
+}
+
+@Test func laQueTeEsperaManda() {
+    #expect(Conversacion.principal([charla("a", .libre, 9)]) == nil)
+    #expect(Conversacion.principal([charla("a", .trabajando, 9), charla("b", .trabajando, 3), charla("c", .libre, 20)])?.id == "a")
+    #expect(Conversacion.principal([charla("a", .trabajando, 9), charla("b", .respuesta, 1), charla("c", .permiso, 2)])?.id == "c")
+    let v = Conversacion.visibles([charla("vieja", .libre, 0), charla("nueva", .libre, 800), charla("t", .trabajando, 0), charla("p", .permiso, 0)], ahora: t0.addingTimeInterval(1000))
+    #expect(v.map(\.id) == ["p", "t", "nueva"])
+}
+
+@Test func elTurnoCuentaLasEsperas() {
+    var t = Turnos()
+    #expect(t.mirar([charla("a", .trabajando, 0)]).isEmpty)
+    #expect(t.mirar([charla("a", .permiso, 60)]).isEmpty)
+    #expect(t.mirar([charla("a", .trabajando, 90)]).isEmpty && t.inicio["a"] == t0)
+    #expect(t.mirar([charla("a", .libre, 300)]) == [300])
+    #expect(t.mirar([charla("a", .libre, 300)]).isEmpty)
+    // Cerrada a medias: ni suena ni se queda.
+    _ = t.mirar([charla("b", .trabajando, 0)])
+    #expect(t.mirar([]).isEmpty && t.inicio.isEmpty)
+}
+
+@Test func leeLaCarpetaSinTocarLasClaves() throws {
+    let d = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: d) }
+    let yo = ProcessInfo.processInfo.processIdentifier
+    func poner(_ n: String, _ pid: Int32, _ id: String, _ estado: String, _ abierta: Date, _ desde: Double = 0) throws {
+        try Data(#"{"pid":\#(pid),"sessionId":"\#(id)","startedAt":\#(Int(abierta.timeIntervalSince1970 * 1000)),"statusUpdatedAt":\#(Int((abierta.timeIntervalSince1970 + desde) * 1000)),"status":"\#(estado)"}"#.utf8).write(to: d.appending(path: n))
+    }
+    try poner("\(yo).json", yo, "viva", "busy", Date())
+    try poner("1.json", yo, "viva", "idle", Date(), -50) // La misma, reabierta: gana la última.
+    try poner("2.json", yo, "reciclada", "busy", Date(timeIntervalSince1970: 1_000_000)) // Ese número es ya de otro programa.
+    try poner("3.json", 999_999_9, "muerta", "busy", Date())
+    try poner("4.secreto.json", yo, "clave", "busy", Date())
+    try poner("5.key", yo, "clave", "busy", Date())
+    let l = LectorConversaciones(d)
+    #expect(l.leer().map(\.id) == ["viva"] && l.leer().first?.estado == .trabajando)
+    // A medio escribir se queda lo de antes; al borrarse, desaparece.
+    try Data("{\"pid\"".utf8).write(to: d.appending(path: "\(yo).json"))
+    #expect(l.leer().first?.estado == .trabajando)
+    try FileManager.default.removeItem(at: d.appending(path: "\(yo).json"))
+    #expect(l.leer().first?.estado == .libre)
+    #expect(LectorConversaciones(d.appending(path: "no")).leer().isEmpty)
+}
+
+@Test func sabeQueHaceClaude() {
+    let usa = #"{"type":"assistant","message":{"content":[{"type":"text","text":"x"},{"type":"tool_use","name":"Edit"}]}}"#
+    let fin = #"{"type":"user","message":{"content":[{"type":"tool_result"}]}}"#
+    #expect(Faena.leer(Data("a medias}\n\(usa)\n{\"type\":\"system\"}\n".utf8)) == .herramienta("Edit"))
+    #expect(Faena.leer(Data("\(usa)\n\(fin)\n".utf8)) == .pensando)
+    #expect(Faena.leer(Data("nada".utf8)) == nil)
+}

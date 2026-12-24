@@ -34,7 +34,7 @@ struct AjustesView: View {
                     switch nav.pestana {
                     case .vista:
                         Selector(opciones: Apartado.allCases, elegida: $nav.apartado) { $0.visible }.frame(maxWidth: .infinity)
-                        switch nav.apartado { case .barra: barra; case .popover: popover; case .progreso: progreso; case .widgets: widgets; case .texto: texto }
+                        switch nav.apartado { case .barra: barra; TrabajoAjustes(e: e); case .popover: popover; case .progreso: progreso; case .widgets: widgets; case .texto: texto }
                     case .cuenta: cuenta
                     case .alertas: AlertasView(e: e)
                     case .datos: DatosView(e: e)
@@ -48,11 +48,13 @@ struct AjustesView: View {
     // MARK: Vista
 
     private var barra: some View {
-        Bloque(tr("Barra de menús", "Menu bar")) {
+        // Solo cuentan los límites que hay ahora: uno elegido puede haber desaparecido del plan.
+        let sin = !(e.lectura?.limites ?? []).contains { e.ajustes.filas.contains($0.id) }, vacia = sin && e.ajustes.icono == .ninguno, muestra = Icono.imagen(e)
+        return Bloque(tr("Barra de menús", "Menu bar")) {
             HStack(spacing: 14) {
                 Image(systemName: "apple.logo"); Text(tr("Archivo", "File")); Text(tr("Edición", "Edit"))
                 Spacer()
-                Image(nsImage: Icono.imagen(e)).renderingMode(e.ajustes.predicciones || e.ajustes.estadoServicio ? nil : .template)
+                Image(nsImage: muestra).renderingMode(muestra.isTemplate ? .template : .original)
                 Image(systemName: "wifi"); Image(systemName: "battery.75percent"); Text(Formato.hora(Date()))
             }.letra(12).foregroundStyle(.secondary).padding(.horizontal, 10).frame(height: 28).background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 7)).accessibilityHidden(true)
             Divider()
@@ -63,16 +65,19 @@ struct AjustesView: View {
                         let elegido = x == e.ajustes.icono
                         Button { e.ajustes.icono = x } label: {
                             VStack(spacing: 5) {
-                                Group { if x == .ninguno { Text(tr("25 %", "25%")).letra(11, .medium) } else { Image(nsImage: Icono.dibujar(x, valores: [0.25, 0.6, 0.4], textos: [], punto: nil)) } }.frame(height: 18)
+                                Image(nsImage: Icono.dibujar(x, valores: [0.25, 0.6, 0.4], textos: x == .ninguno && !sin ? [tr("25 %", "25%")] : [], punto: nil, sena: x == .ninguno && sin ? .quieta(e.ajustes) : nil)).frame(height: 18)
                                 Text(x.visible).letra(11).foregroundStyle(elegido ? .primary : .secondary)
                             }.frame(maxWidth: .infinity).padding(.vertical, 8).background(elegido ? Color.acento.opacity(0.16) : .clear, in: .rect(cornerRadius: 7))
                                 .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(elegido ? Color.acento : .clear, lineWidth: 1.5)).contentShape(.rect)
                         }.buttonStyle(.plain).accessibilityAddTraits(elegido ? .isSelected : [])
                     }
                 }.padding(4).overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.1)))
+                if vacia { Text(tr("Sin icono ni números queda solo la animación de Claude, quieta si no trabaja: hace falta algo donde pulsar.", "With no icon or numbers, only the Claude animation stays, still when it isn't working: you need something to click.")).letra(11).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             }
             Divider()
-            Linea(tr("Porcentajes a la vista", "Percentages shown"), tr("Si no eliges ninguno, solo sale el icono.", "If you pick none, only the icon is shown.")) {
+            Linea(tr("Porcentajes a la vista", "Percentages shown")) {
+                Button { e.ajustes.filas = [] } label: { Label(tr("Sin números", "No numbers"), systemImage: sin ? "checkmark.circle.fill" : "circle").letra(12).foregroundStyle(sin ? AnyShapeStyle(Color.acento) : AnyShapeStyle(.secondary)) }
+                    .accessibilityAddTraits(sin ? .isSelected : [])
                 ForEach(e.lectura?.limites ?? []) { l in
                     let puesto = e.ajustes.filas.contains(l.id)
                     Button { if puesto { e.ajustes.filas.remove(l.id) } else { e.ajustes.filas.insert(l.id) } } label: { Label(l.corto, systemImage: puesto ? "checkmark.circle.fill" : "circle").letra(12).foregroundStyle(puesto ? AnyShapeStyle(Color.acento) : AnyShapeStyle(.secondary)) }
@@ -80,14 +85,14 @@ struct AjustesView: View {
                 }
             }
             Divider()
-            Linea(tr("Mostrar el reinicio", "Show the reset"), tr("Junto a cada porcentaje.", "Next to each percentage.")) { Selector(opciones: ReinicioBarra.allCases, elegida: $e.ajustes.reinicioBarra) { $0.visible } }
+            Linea(tr("Mostrar el reinicio", "Show the reset"), sin ? tr("Va junto a cada porcentaje: elige antes alguno.", "It goes next to each percentage: pick one first.") : tr("Junto a cada porcentaje.", "Next to each percentage.")) { Selector(opciones: ReinicioBarra.allCases, elegida: $e.ajustes.reinicioBarra) { $0.visible } }.disabled(sin).opacity(sin ? 0.5 : 1)
         }
     }
     private var popover: some View {
         Bloque(Apartado.popover.visible) {
             Linea(tr("Estilo", "Style"), tr("Detallada: números grandes. Mínima: una línea por límite. Gráfica: la semana dibujada.", "Detailed: big numbers. Minimal: one line per limit. Chart: the week drawn.")) { Selector(opciones: Vista.allCases, elegida: $e.ajustes.vista) { $0.visible } }
             Divider()
-            Interruptor(tr("Mostrar el ritmo", "Show the pace"), tr("Uso de la sesión por hora.", "Session usage per hour."), $e.ajustes.ritmo)
+            Interruptor(tr("Mostrar el ritmo", "Show the pace"), e.ajustes.vista == .detallada ? tr("Uso de la sesión por hora.", "Session usage per hour.") : tr("Uso de la sesión por hora. Con este estilo, solo en el panel.", "Session usage per hour. With this style, only in the panel."), $e.ajustes.ritmo)
             Divider()
             Interruptor(tr("Avisar si vas camino de agotar un límite", "Warn me if I'm on track to use up a limit"), tr("En el popover, el panel, los widgets y con un punto ámbar en el icono.", "In the popover, the panel, the widgets and with an amber dot on the icon."), $e.ajustes.predicciones)
             Divider()
@@ -108,13 +113,13 @@ struct AjustesView: View {
             Interruptor(tr("Marcar el tiempo que ha pasado", "Mark the time elapsed"), tr("Si la barra va por detrás de la marca, vas bien.", "If the bar is behind the mark, you're fine."), $e.ajustes.marcaTiempo)
             if e.ajustes.marcaTiempo { Divider(); Linea(tr("Forma de la marca", "Shape of the mark")) { Selector(opciones: [false, true], elegida: $e.ajustes.marcaPunto) { $0 ? tr("Punto", "Dot") : tr("Línea", "Line") } } }
             Divider()
-            Linea(tr("Horas de reinicio", "Reset times"), tr("También cambian al pulsarlas.", "They also change when you click them.")) { Selector(opciones: EstiloReinicio.allCases, elegida: $e.ajustes.reinicio) { $0.visible } }
+            Linea(tr("Horas de reinicio", "Reset times"), e.ajustes.vista == .detallada ? tr("También cambian al pulsarlas.", "They also change when you click them.") : tr("En el panel. El popover, con su estilo actual, enseña solo la cuenta atrás.", "In the panel. The popover, with its current style, only shows the countdown.")) { Selector(opciones: EstiloReinicio.allCases, elegida: $e.ajustes.reinicio) { $0.visible } }
         }
     }
     private var widgets: some View {
         Bloque(Apartado.widgets.visible) {
             if let l = e.lectura {
-                let d = DatosWidget(nombre: e.ajustes.nombre, plan: l.plan?.capitalized, fecha: l.fecha, limites: l.limites, restante: e.ajustes.restante, reinicios: e.ajustes.widgetReinicios, aviso: nil)
+                let d = e.datosWidget(l)
                 // A su tamaño real en el escritorio, reducido para que quepan los tres.
                 HStack(spacing: 10) {
                     ForEach(FormaWidget.allCases, id: \.self) { f in
@@ -170,7 +175,7 @@ struct AjustesView: View {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 72, height: 72)
             Text("\(marca)").font(.title2.bold())
             Text(tr("Versión \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "de prueba")", "Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "test")")).letra(12).foregroundStyle(.secondary)
-            Text(tr("Hecha para uso propio, inspirada en «Usage for Claude», de Amir Hayek. No es de Anthropic ni está relacionada con ninguno de los dos.", "Made for personal use, inspired by “Usage for Claude” by Amir Hayek. Not made by or affiliated with Anthropic or with him.")).letra(12).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 380)
+            Text(tr("Hecha para uso propio, inspirada en «Usage for Claude», de Amir Hayek. No es de Anthropic ni está relacionada con ninguno de los dos. Claude, su chispa y Clawd son marcas de Anthropic.", "Made for personal use, inspired by “Usage for Claude” by Amir Hayek. Not made by or affiliated with Anthropic or with him. Claude, its spark and Clawd are trademarks of Anthropic.")).letra(12).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 380)
             HStack { Link("Usage for Claude", destination: URL(string: "https://amirhayek.dev/ClaudeUsage/")!); Link(tr("Estado de Claude", "Claude status"), destination: URL(string: "https://status.claude.com")!); Link(tr("Uso en claude.ai", "Usage on claude.ai"), destination: URL(string: "https://claude.ai/settings/usage")!) }.letra(12)
         }.frame(maxWidth: .infinity).padding(.top, 20)
     }

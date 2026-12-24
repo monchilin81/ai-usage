@@ -123,7 +123,7 @@ package struct VistaWidget: View {
     }
     private func valor(_ l: Limite, _ d: DatosWidget) -> Double { d.restante ? 100 - l.visto : l.visto }
     private func cabecera(_ d: DatosWidget) -> some View {
-        Text([d.nombre, d.plan].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+        Text([d.nombre, d.plan].compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 11, weight: .semibold)).lineLimit(1)
     }
     private func anillos(_ d: DatosWidget) -> some View {
         VStack(alignment: .leading, spacing: 6) {

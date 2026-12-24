@@ -32,6 +32,13 @@ struct Ajustes: Codable, Equatable {
     /// Los avisos de la propia app, revisados por su autor.
     var avisosApp = true
     var estadoServicio = true
+    /// Qué hace Claude Code ahora: animación en el icono y conversaciones en el popover.
+    var trabajo = false
+    var animacion = Animacion.chispa
+    var animacionNaranja = true
+    var trabajoTiempo = false
+    var trabajoTexto = false
+    var sonidoFin = SonidoFin.no
     var api = false
     var puerto = 47600
 
@@ -120,14 +127,17 @@ final class Estado {
     private func aplicarAjustes() {
         Formato.reloj = ajustes.reloj
         Idioma.actual = ajustes.idioma.real
+        Vigilante.unico.aplicar(ajustes)
         servidor.aplicar(activa: ajustes.api, puerto: ajustes.puerto)
         escribirWidget()
     }
-    private func escribirWidget() {
-        guard let l = lectura else { return }
+    /// Lo que enseñan los widgets, también en la muestra de Ajustes.
+    func datosWidget(_ l: Lectura) -> DatosWidget {
         let agota = ajustes.predicciones ? l.limites.compactMap { x -> String? in if case .seAgota(let d) = predicciones[x.id] { tr("\(x.titulo): se agota en ~\(Formato.falta(d))", "\(x.titulo): runs out in ~\(Formato.falta(d))") } else { nil } }.first : nil
-        let d = DatosWidget(nombre: ajustes.nombre, plan: l.plan?.capitalized, fecha: l.fecha, limites: l.limites, restante: ajustes.restante, reinicios: ajustes.widgetReinicios, aviso: agota)
-        guard let j = try? JSONEncoder().encode(d), (try? j.write(to: Fuentes.carpeta.appending(path: "widget.json"), options: .atomic)) != nil else { return }
+        return DatosWidget(nombre: ajustes.nombre, plan: l.plan?.capitalized, fecha: l.fecha, limites: l.limites, restante: ajustes.restante, reinicios: ajustes.widgetReinicios, aviso: agota)
+    }
+    private func escribirWidget() {
+        guard let l = lectura, let j = try? JSONEncoder().encode(datosWidget(l)), (try? j.write(to: Fuentes.carpeta.appending(path: "widget.json"), options: .atomic)) != nil else { return }
         WidgetCenter.shared.reloadAllTimelines()
     }
 
