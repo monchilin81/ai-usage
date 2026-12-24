@@ -1,0 +1,17 @@
+{
+  "avisos": [
+    {
+      "id": "navidad-2026-mitad",
+      "desde": "2026-12-21",
+      "hasta": "2027-01-03",
+      "enlace": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+      "textos": {
+        "es": { "titulo": "Claude gasta la mitad hasta el 3 de enero", "texto": "En los planes de pago incluidos, lo que uses cuenta la mitad para tus límites de sesión y de semana." },
+        "ca": { "titulo": "Claude gasta la meitat fins al 3 de gener", "texto": "En els plans de pagament inclosos, el que facis servir compta la meitat per als teus límits de sessió i de setmana." },
+        "en": { "titulo": "Claude uses half as much until January 3", "texto": "On the paid plans included, what you use counts half as much toward your session and weekly limits." },
+        "fr": { "titulo": "Claude consomme moitié moins jusqu’au 3 janvier", "texto": "Avec les forfaits payants concernés, ce que vous utilisez compte moitié moins dans vos limites de session et de semaine." },
+        "de": { "titulo": "Claude verbraucht bis zum 3. Januar nur die Hälfte", "texto": "Bei den enthaltenen Bezahlplänen zählt deine Nutzung nur halb so viel für deine Sitzungs- und Wochenlimits." }
+      }
+    }
+  ]
+}
